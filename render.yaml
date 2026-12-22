@@ -1,0 +1,10 @@
+# Configuração do Render: em "New > Blueprint", escolha o repositório e confirme.
+services:
+  - type: web
+    name: feira-em-fuga
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /online.json

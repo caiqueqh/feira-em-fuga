@@ -1,0 +1,16 @@
+{
+  "name": "feira-em-fuga",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Corrida de plataforma online para até 4 pessoas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
