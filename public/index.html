@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Feira em Fuga</title>
+<meta name="claude:search" content="Jogo de corrida de plataforma 2D em português, para uma pessoa contra bots, treino livre ou online com até 4 pessoas por código de sala. Sete frutas atletas correm em quatro pistas em circuito usando gancho, pulo na parede, deslize e itens de caixas misteriosas; quem fica para trás e sai da tela é eliminado. Visual de cores chapadas, fundo claro e pista escura. Party game competitivo, side-scroller, racing platformer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--bg:#1d1730;--panel:#2c2342;--line:#43375f;--ink:#ffffff;--soft:#c9c1dc;--teal:#1fc7b4;--coral:#ff6357;--dark:#1d1730}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;max-width:1720px;margin:auto}
+.top h1{font-size:clamp(22px,3vw,32px)}
+.top div{display:flex;gap:8px}
+.top button,.ghost{background:var(--panel);border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;white-space:nowrap}
+#stage{position:relative;container-type:inline-size;margin:auto;width:min(100%,calc((100dvh - 24px)*16/9));background:var(--dark);overflow:hidden;border-radius:14px}
+#stage:fullscreen{width:100vw;height:100vh;border-radius:0;display:grid;align-content:center;justify-content:center}
+#view{position:relative}
+#stage:fullscreen #view{width:min(100vw,calc(100vh*16/9))}
+#c{display:block;width:100%;aspect-ratio:16/9;background:#dbe6ea}
+#hud{position:absolute;inset:1.2cqw 1.2cqw auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9cqw;pointer-events:none}
+.pl{display:flex;align-items:center;gap:.8cqw;background:#1d1730e0;border-radius:1.1cqw;padding:.6cqw .8cqw;border-bottom:.35cqw solid var(--c)}
+.pl.me{box-shadow:0 0 0 .2cqw #fff}
+.pl.out{opacity:.45;filter:grayscale(1)}
+.pl canvas{flex:none;width:4.4cqw;height:4.4cqw}
+.pl .face{background:var(--c);border-radius:50%}
+.pl .slot{margin-left:auto;background:#ffffff;border-radius:.9cqw}
+.pl .slot.empty{background:#ffffff1c}
+.pl b{display:block;font-size:max(11px,1.35cqw);font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl svg{width:max(11px,1.5cqw);height:max(11px,1.5cqw);margin:.25cqw .3cqw 0 0;fill:#ffffff2e;display:inline-block;vertical-align:top}
+.pl svg.on{fill:#ffd23d}
+#big{position:absolute;inset:12% 0 46%;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;color:var(--dark)}
+#big b{font-size:clamp(30px,7cqw,120px);font-weight:700;letter-spacing:-.03em;line-height:1;background:#fff;border-radius:.24em;padding:.16em .4em .2em}
+#big.n b{font-size:clamp(56px,15cqw,250px);background:none;color:#fff;text-shadow:0 .03em .18em #1d173099;animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+#big span{font-size:max(13px,1.9cqw);font-weight:600;background:var(--dark);color:#fff;border-radius:99px;padding:.3em 1em;margin-top:.7em}
+#big span:empty{display:none}
+@keyframes pop{from{transform:scale(1.7);opacity:0}30%{opacity:1}}
+#tip{position:absolute;left:50%;bottom:3cqw;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:99px;padding:.45em 1.2em;font-weight:600;font-size:max(13px,1.6cqw);white-space:nowrap;pointer-events:none}
+#menu{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(6px,1.2cqw,18px);background:#1d1730c7;text-align:center;padding:12px;overflow:auto}
+#menu h2{font-size:clamp(22px,4.4cqw,64px)}
+#menu canvas{width:clamp(80px,15cqw,240px);height:clamp(80px,15cqw,240px)}
+#menu ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;font-weight:600;font-size:max(13px,1.5cqw)}
+#menu ol i{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--c);margin-right:.4em}
+#menu div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu button{border:0;border-radius:12px;min-height:44px;padding:0 22px;font-weight:700;background:#fff;color:var(--dark)}#menu button.go{background:var(--coral)}#menu button:disabled{opacity:.6;cursor:default}
+#touch{display:none;touch-action:none;user-select:none;-webkit-user-select:none;padding:10px;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#touch button{min-height:60px;border:0;border-radius:14px;background:var(--panel);font-weight:600;font-size:15px;padding:0;touch-action:none}
+#touch button.on{background:var(--teal);color:var(--dark)}
+@media(pointer:coarse){#touch{display:grid}}
+</style>
+<div class="top"><h1>Feira em Fuga</h1><div><button id="mute" type="button">Som ligado</button><button id="full" type="button">Tela cheia</button></div></div>
+<div id="stage"><div id="view"><canvas id="c" width="1600" height="900" aria-label="Corrida de frutas pela feira"></canvas>
+<div id="hud"></div><div id="big" hidden><b></b><span></span></div><div id="tip" hidden></div><div id="menu" hidden></div></div>
+<div id="touch"><button data-k="l">Esquerda</button><button data-k="r">Direita</button><button data-k="g">Gancho</button><button data-k="j">Pular</button><button data-k="d">Deslizar</button><button data-k="d">Deslizar</button><button data-k="i">Item</button><button data-k="j">Pular</button></div>
+</div>
+
+<style>
+#setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;padding-block:28px 40px;align-items:start}
+#setup>.all{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:600;font-size:18px;padding:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 16px;border-radius:12px;background:var(--panel);font-weight:500}
+.opts span small{font-size:14px;opacity:.75}
+.opts input:checked+span{background:var(--teal);color:var(--dark);font-weight:600}
+.opts input:focus-visible+span{outline:3px solid #fff}
+.opts input:disabled+span{opacity:.55}
+#chars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+#chars span{flex-direction:column;gap:2px;padding:10px 4px 10px;text-align:center}
+#chars canvas{width:100%;max-width:120px;aspect-ratio:1}
+#edit{min-height:46px;padding:6px 16px;border-radius:12px;background:none;border:2px solid var(--line);font-weight:600}
+#go{width:100%;min-height:84px;border:0;border-radius:16px;background:var(--coral);color:var(--dark);font-size:30px;font-weight:700;letter-spacing:-.02em}
+#go:hover{background:#ff7a6f}#go:disabled{background:var(--panel);color:var(--soft);cursor:default}
+#net{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:18px}#net p{margin:0}#net p+*{margin-top:10px}
+#net input{font:500 16px Outfit,sans-serif;color:var(--dark);background:#fff;border:0;border-radius:10px;min-height:46px;padding:0 12px;width:100%}
+#net button{background:var(--teal);color:var(--dark);border:0;border-radius:10px;min-height:46px;padding:0 18px;font-weight:600}
+#entry{display:grid;gap:4px}#entry label:nth-of-type(2){margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#entry .row{flex-wrap:nowrap}#join{text-transform:uppercase}
+.row b{margin-right:auto;font-size:18px;font-weight:500}#code{color:var(--teal);font-size:32px;font-weight:700;letter-spacing:.08em}
+#who{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#who li{border-left:6px solid var(--c,var(--line));background:var(--bg);border-radius:8px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere}#who small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#say{margin:10px 0 0;min-height:24px;font-weight:500;color:#ffd23d;overflow-wrap:anywhere}
+@media(max-width:760px){#setup{grid-template-columns:minmax(0,1fr)}#chars{grid-template-columns:repeat(4,minmax(0,1fr))}#chars span{font-size:14px}}
+</style>
+<form class="wrap" id="setup">
+<fieldset class="all"><legend>Sua fruta</legend><div class="opts" id="chars"></div></fieldset>
+<div>
+<fieldset><legend>Modo</legend><div class="opts"><label><input type="radio" id="ms" name="mode" value="solo" checked><span>Contra bots</span></label><label><input type="radio" id="mt" name="mode" value="train"><span>Treino livre</span></label><label><input type="radio" id="mn" name="mode" value="net"><span>Online com amigos</span></label></div></fieldset>
+<div id="net" hidden>
+<p id="nonet">Procurando o online...</p>
+<div id="entry" hidden><label for="name">Seu nome</label><input id="name" maxlength="12" autocomplete="off" placeholder="Até 12 letras"><label for="join">Já tem um código?</label><span class="row"><input id="join" maxlength="4" autocomplete="off" placeholder="ABCD"><button type="button" id="enter">Entrar</button></span></div>
+<div id="lobby" hidden><div class="row"><b>Sala <span id="code"></span></b><button type="button" id="copy">Copiar link</button><button type="button" id="leave">Sair</button></div><ul id="who"></ul><p id="invite" style="margin-top:12px" hidden>Para conectar, cada amigo precisa entrar na conta Claude dele e ter sido convidado por você no botão de compartilhar desta página. Link público abre o jogo, mas não conecta na sala.</p></div>
+</div>
+<fieldset><legend>Pista</legend><div class="opts" id="maps"></div></fieldset>
+<fieldset id="fbots"><legend>Bots</legend><div class="opts"><label><input type="radio" id="d0" name="dif" value="0" checked><span>Fáceis</span></label><label><input type="radio" id="d1" name="dif" value="1"><span>Médios</span></label><label><input type="radio" id="d2" name="dif" value="2"><span>Difíceis</span></label><label id="bots" hidden><input type="checkbox" id="fill" checked><span>Bots nas vagas livres</span></label></div></fieldset>
+</div>
+<div>
+<fieldset><legend>Controles</legend><div class="opts"><label><input type="radio" id="k0" name="keys" value="0" checked><span>WASD ou setas + J e K</span></label><label><input type="radio" id="k1" name="keys" value="1"><span>WASD + Espaço e 1</span></label><label><input type="radio" id="k2" name="keys" value="2"><span>Personalizado</span></label><button type="button" id="edit">Editar teclas</button></div></fieldset>
+<fieldset><legend>Tela</legend><div class="opts"><label><input type="checkbox" id="fs" checked><span>Abrir em tela cheia ao correr</span></label></div></fieldset>
+<button id="go" type="submit">Correr</button><p id="say" role="status"></p>
+</div></form>
+
+<style>
+#how{background:var(--teal);color:var(--dark);padding-block:clamp(30px,4vw,56px)}
+#how h2,#it h2{font-size:clamp(26px,3.6vw,38px);margin-bottom:12px}
+#how p{max-width:68ch;margin:0 0 22px;font-size:17px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:2px solid #1d173026}th{font-weight:600}
+#keyhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}#keyhead h3{font-size:22px}
+#how p#khelp{margin:6px 0 10px;min-height:24px;font-size:16px}
+#how button{font:600 15px Outfit,sans-serif;background:var(--dark);color:#fff;border:0;border-radius:9px;min-width:44px;min-height:44px;padding:0 12px;margin:2px 6px 2px 0}
+#how button:hover{background:#43375f}#how button.wait{background:var(--coral);color:var(--dark)}#how button.add{background:none;color:var(--dark);border:2px dashed var(--dark)}
+#how :focus-visible{outline-color:var(--dark)}
+#it{padding-block:clamp(30px,4vw,56px)}
+#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px 32px;margin:0}
+#items div{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:14px}
+#items canvas{width:60px;height:60px;background:#fff;border-radius:14px;grid-row:1/3}
+#items dt{font-weight:600;font-size:19px;align-self:end}#items dd{margin:0;color:var(--soft)}
+</style>
+<section id="how"><div class="wrap"><h2>Fique na tela até o fim</h2>
+<p>A câmera segue quem está na frente. Quem fica para trás e sai da tela está fora da rodada. Depois de 40 segundos a tela começa a fechar. O último que sobra ganha um troféu, e quem juntar 3 vence. Em parede alta você gruda, escorrega e sobe pulando de um lado para o outro. O gancho prende na borda branca serrilhada.</p>
+<div id="keyhead"><h3>Suas teclas</h3><button type="button" id="kreset">Voltar ao padrão</button></div>
+<p id="khelp" role="status"></p>
+<table><thead><tr><th>Ação</th><th>Teclas</th></tr></thead><tbody id="ktab"></tbody></table></div></section>
+<section id="it"><div class="wrap"><h2>O que vem na caixa misteriosa</h2><dl id="items"></dl></div></section>
+
+<script src="sim.js"></script>
+<script src="arte.js"></script>
+<script src="jogo.js"></script>
+</body></html>
