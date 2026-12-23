@@ -19,7 +19,8 @@ function lobby(rm,note){for(const p of rm.players)send(p,{t:'room',code:rm.code,
 const startMsg=(rm,p)=>({t:'start',g:rm.g,mode:rm.mode,map:rm.map,slots:rm.slots,who:rm.who,you:rm.who.indexOf(p.id)});
 function begin(rm){rm.g=(rm.g||0)+1;rm.who=rm.players.map(p=>p.id);rm.slots=rm.players.map((p,i)=>{p.slot=i;p.ready=false;Object.assign(p,Sim.queue());return{c:p.c,name:p.name,h:1}});rm.playing=true;
  if(rm.mode==='srv'){rm.sim=Sim.create({map:rm.map,slots:rm.slots});rm.n=0;rm.over=0}lobby(rm);for(const p of rm.players)send(p,startMsg(rm,p))}
-function finish(rm,note){rm.sim=null;rm.playing=false;for(const p of rm.players){p.slot=-1;p.ready=false}lobby(rm,note)}
+function finish(rm,note){rm.sim=null;rm.playing=false;if(!note){const m=rm.map;while(rm.map===m)rm.map=Math.random()*Sim.MAPS.length|0} // partida completa: a próxima já vem em outra pista
+ for(const p of rm.players){p.slot=-1;p.ready=false}lobby(rm,note)}
 function leave(p){const rm=p.room;if(!rm)return;const host=rm.players[0]===p;p.room=null;rm.players=rm.players.filter(q=>q!==p);if(!rm.players.length)return rooms.delete(rm.code);
  if(rm.sim&&p.slot>=0)rm.sim.quit(p.slot);
  if(host&&rm.playing&&rm.mode==='p2p')return finish(rm,p.name+' era o anfitrião e saiu. Agora é '+rm.players[0].name+'.');
