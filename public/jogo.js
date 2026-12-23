@@ -208,7 +208,7 @@ let canNet=false,want='';
 N.on({
  room(m,was){who=m.playing?who:[];
   if(H&&m.playing)for(const p of H.g)if(!m.players.some(q=>q.id===p.id))H.sim.quit(p.slot);
-  if(!m.playing){if(online&&G.phase==='over'){if(scr==='over')over()}else{if(online)attract();show('lobby')}online=G.phase==='over'&&online?online:''}
+  if(!m.playing){if(online&&G.phase==='over'){if(scr==='over')over()}else{if(online)attract();if(scr==='config')stack=['lobby'];else show('lobby')}online=G.phase==='over'&&online?online:''}
   try{history.replaceState(null,'','#sala-'+m.code)}catch(e){}if(m.note)lsay(m.note);lobby()},
  start(m){demo=false;gid=m.g;who=m.who;me=m.you;pend=[];buf=[];seq=0;lastN=-1;evq=0;const host=m.mode==='p2p'&&N.isHost;online=host?'host':'guest';open({map:m.map,net:1,slots:m.slots});
   H=host?{sim:G,g:m.who.map((id,slot)=>({id,slot,...queue()})).filter(p=>p.slot&&p.id),ev:[],q:0,n:0,m:0,over:0}:null;sound();show('')},
@@ -222,7 +222,7 @@ N.on({
 
 /* ---------- menus ---------- */
 const SCR=['home','bots','multi','convite','lobby','config','pause','over'];
-function show(n,back){if(back&&scr)stack.push(scr);scr=n;for(const c in keys)keys[c]=false;$('ui').hidden=!n;for(const s of SCR)$('s-'+s).hidden=s!==n;$('ui').className=n==='over'?'clear':['bots','multi','convite','lobby','config'].includes(n)?'solid':'';
+function show(n,back){if(wait&&n!=='config'){wait=null;keyUI()}if(back&&scr)stack.push(scr);scr=n;for(const c in keys)keys[c]=false;$('ui').hidden=!n;for(const s of SCR)$('s-'+s).hidden=s!==n;$('ui').className=n==='over'?'clear':['bots','multi','convite','lobby','config'].includes(n)?'solid':'';
  if(n==='bots')bots();if(n==='multi')multi();if(n==='lobby')lobby();if(n==='home')hname();$('ui').scrollTop=0;
  if(n==='pause'){$('ptitle').textContent=online?'Partida online':'Pausado';$('pagain').hidden=!!online}
  if(n){const b=$('s-'+n).querySelector('.go:not(:disabled)');if(b&&n!=='multi')b.focus({preventScroll:true})}else if(document.activeElement)document.activeElement.blur()}
@@ -259,7 +259,7 @@ const enter=(code,pass)=>{if(!named())return;sound();say('Conectando...');N.open
 let inv='';
 function invite(code){inv=code;stack=[];$('cname').value=P.name;$('ctitle').textContent='Convite para a sala '+code;$('cinfo').textContent='';$('cpl').hidden=true;$('cgo').hidden=$('cnl').hidden=false;show('convite');
  if(P.name)return enter(code,'');say('Procurando a sala...');N.open({t:'info',code}).catch(()=>say('Não consegui conectar ao servidor.'));setTimeout(()=>$('cname').focus(),50)}
-const ACTS={accept(){enter(inv,clean($('cpass').value,20))},decline(){inv='';try{history.replaceState(null,'',location.pathname)}catch(e){}stack=[];show('home')},bots:()=>show('bots',1),multi:()=>show('multi',1),config:()=>show('config',1),back:()=>{wait=null;keyUI();show(stack.pop()||'home')},
+const ACTS={accept(){enter(inv,clean($('cpass').value,20))},decline(){inv='';try{history.replaceState(null,'',location.pathname)}catch(e){}stack=[];show('home')},bots:()=>show('bots',1),multi:()=>show('multi',1),config(){const r=N.room,m=scr==='lobby'&&r&&r.host!==r.me&&r.players.find(p=>p.id===r.me);if(m&&m.ready)N.send({t:'ready',v:false});show('config',1)},back:()=>{wait=null;keyUI();show(stack.pop()||'home')},
  run(){sound();stack=[];if(P.fs&&!document.fullscreenElement)goFull();start()},
  create(){if(!named())return;sound();say('Criando a sala...');N.open({t:'new',room:clean($('rname').value,24),pass:clean($('rpass').value,20),mode:P.conn,map:P.map,...who_()}).catch(()=>say('Não consegui conectar ao servidor.'))},
  join(){const c=$('jcode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('O código da sala tem 4 letras.');enter(c,clean($('jpass').value,20))},
