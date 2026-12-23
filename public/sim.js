@@ -1,6 +1,6 @@
 // Bicho Solto: motor do jogo. O mesmo arquivo roda no navegador e no servidor (Node).
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.BichoSim=m})(typeof self!=='undefined'?self:this,function(){
-const T=40,VW=2000,VH=1125,DT=1/60,SHRINK=34,SHIELD=4.5,RUN=575,BOX=.54,WAVE=1.1; // SHRINK: segundos até a tela começar a fechar; BOX: segundos até a caixa voltar
+const T=40,VW=1680,VH=945,DT=1/60,SHRINK=36,SHIELD=4.5,RUN=575,BOX=.54,WAVE=1.21; // SHRINK: segundos até a tela começar a fechar; BOX: segundos até a caixa voltar
 const CH=[['Onça','#f5b51f'],['Lobo-guará','#ef5a2c'],['Capivara','#a9683a'],['Arara','#2f7bf2'],['Jacaré','#3aa94f'],['Boto','#f279b4'],['Morcego','#7d4be0'],['Macaco','#9aa3b5']];
 const IT={
  missil:['Míssil','Persegue quem está em primeiro e explode nele.'],
@@ -263,7 +263,7 @@ function think(r,dt){const a=r.ai,k={},X=r.x/T,F=Math.floor((r.y-1)/T),v=Math.ab
  r.k=k}
 
 function follow(dt){const al=S.R.filter(r=>r.alive).sort((a,b)=>b.p-a.p),L=al[0],cam=S.cam;if(!L)return;const mx=al.reduce((s,r)=>s+r.x,0)/al.length,my=al.reduce((s,r)=>s+r.y,0)/al.length,z=Z[L.z],d=z.k==='run'?z.d:z.e*.4;
- const tx=L.x*.62+mx*.38+d*(al.length>1?20:270),ty=L.y*.6+my*.4-(z.k==='up'?240:z.k==='down'?0:L.sa*z.d>.1?80:170),e=1-Math.exp(-7*dt);cam.x+=(tx-cam.x)*e;cam.y+=(ty-cam.y)*e;
+ const tx=L.x*.62+mx*.38+d*(al.length>1?12:230),ty=L.y*.6+my*.4-(z.k==='up'?215:z.k==='down'?15:L.sa*z.d>.1?85:158),e=1-Math.exp(-7*dt);cam.x+=(tx-cam.x)*e;cam.y+=(ty-cam.y)*e;
  {const q=VW/2*S.frame-60;cam.x=Math.max(q,Math.min(W*T-q,cam.x))}const hx=VW/2*S.frame-140,hy=VH/2*S.frame-80;cam.x=Math.max(L.x-hx,Math.min(L.x+hx,cam.x));cam.y=Math.max(L.y-30-hy,Math.min(L.y-30+hy,cam.y));cam.y=Math.min(cam.y,MH*T-VH/2*S.frame)}
 // Um passo de 1/60 s. Em S.predict (quem joga online na sala de outro) só anda; itens e eliminação quem decide é o anfitrião.
 function tick(){const slow=S.phase==='slow',dt=slow?DT*.24:DT,R=S.R,cam=S.cam;
@@ -277,7 +277,7 @@ function tick(){const slow=S.phase==='slow',dt=slow?DT*.24:DT,R=S.R,cam=S.cam;
  for(const r of al){if(!r.h&&!S.predict)think(r,dt);step(r,dt)}
  for(const s of S.shots){s.t-=dt;const q=R[s.g];if(!q.alive){s.t=0;continue}const dx=q.x-s.x,dy=q.y-28-s.y,d=Math.hypot(dx,dy)||1;s.vx+=(dx/d*1050-s.vx)*7*dt;s.vy+=(dy/d*1050-s.vy)*7*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(d<34&&!S.predict){hurt(q,.5,{vx:q.vx*.35,vy:-260});s.t=0;ev('boom',{x:Math.round(s.x),y:Math.round(s.y)});ev('shake',{v:8})}}S.shots=S.shots.filter(s=>s.t>0);
  for(const w of S.waves){w.t-=dt;w.x+=w.f*1150*dt;if(!S.predict)for(const q of al)if(q.n!==w.o&&q.alive&&q.imm<=0&&Math.abs(q.x-w.x)<44&&Math.abs(q.y-28-w.y)<waveH(w)+22&&hurt(q,0,{ice:.95,imm:2}))ev('frost',{i:q.n})}S.waves=S.waves.filter(w=>w.t>0);
- if(S.phase==='run'){S.rt+=dt;if((S.rt>SHRINK||S.hurry)&&!train)S.frame=Math.max(S.hurry||S.rt>95?.11:S.rt>70?.18:.25,S.frame-dt*(S.hurry?.06:al.length<3?.026:.016))} // hurry: você já saiu e pediu para acabar logo
+ if(S.phase==='run'){S.rt+=dt;if((S.rt>SHRINK||S.hurry)&&!train)S.frame=Math.max(S.hurry||S.rt>95?.13:S.rt>70?.21:.29,S.frame-dt*(S.hurry?.06:al.length<3?.026:.016))} // hurry: você já saiu e pediu para acabar logo
  follow(dt);
  if(S.phase!=='run'||S.predict||train)return;
  const w=VW/2*S.frame,h=VH/2*S.frame;
