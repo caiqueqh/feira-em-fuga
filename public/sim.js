@@ -1,7 +1,7 @@
 // Bicho Solto: motor do jogo. O mesmo arquivo roda no navegador e no servidor (Node).
 (function(root,make){const m=make();if(typeof module==='object'&&module.exports)module.exports=m;else root.BichoSim=m})(typeof self!=='undefined'?self:this,function(){
 const T=40,VW=1680,VH=945,DT=1/60,SHRINK=36,SHIELD=4.5,RUN=575,BOX=.54,WAVE=1.21; // SHRINK: segundos até a tela começar a fechar; BOX: segundos até a caixa voltar
-const CH=[['Onça','#f5b51f'],['Lobo-guará','#ef5a2c'],['Capivara','#a9683a'],['Arara','#2f7bf2'],['Jacaré','#3aa94f'],['Boto','#f279b4'],['Morcego','#7d4be0'],['Macaco','#9aa3b5']];
+const CH=[['Onça','#f5b51f'],['Lobo-guará','#ef5a2c'],['Capivara','#c99b66'],['Arara','#2f7bf2'],['Jacaré','#3aa94f'],['Boto','#f279b4'],['Morcego','#7d4be0'],['Macaco','#8b4d27']];
 const IT={
  missil:['Míssil','Persegue quem está em primeiro e explode nele.'],
  flecha:['Flecha','Flecha de ferro com corda. Acerta quem está em primeiro: puxa ele para trás e você para a frente.'],
@@ -95,7 +95,7 @@ const MAPS=[
 // A de aprender: vigas, blocos e um porão; volta pelo elevador de vento.
 {name:'Cerrado',tag:'fácil',th:0,pv:[62,-3],go(b){b.run([m.g(26),m.box(3,1),m.g(8),m.box(3,2),m.g(7),m.bag(2),m.g(5),m.hook(14),m.g(8),m.loft(34,1),m.g(7),m.box(4,3),m.g(8),m.cross(26,[12]),m.g(8,4),m.bag(2),m.g(6)],OP)
   .drop(16,1,10).run([m.g(8),m.box(3,2),m.g(8),m.hook(16),m.g(8),m.cellar(26),m.g(8),m.bag(2),m.g(6),m.slide(7),m.g(8),m.posts(3),m.g(8,4),m.stairs(),m.g(7),m.hook(14),m.g(7)]).to(-1).climb('wind',16,1)}},
-// Rajadas inclinadas por cima do mar, dunas, estacas do píer e uma gruta em degraus.
+// Rajadas inclinadas por cima dos vãos, dunas, estacas do píer e uma gruta em degraus.
 {name:'Praia',tag:'fácil',th:1,pv:[50,-3],go(b){b.run([m.g(26),m.box(5,1),m.g(6),m.bag(2),m.g(5)],OP).gun(20,0,OP).run([m.g(7),m.hill(3,6,3,10),m.hill(4,6,3,14),m.g(6),m.hook(18),m.g(6)],OP).gun(18,5,OP).run([m.g(8),m.posts(3),m.g(6),m.bag(2),m.g(4),m.cross(24,[10]),m.g(5)],OP).steps(5,-1,4,OP).run([m.g(6)],OP)
   .drop(18,1,9).run([m.g(8),m.pit(5),m.g(7),m.loft(34,1),m.g(7),m.bag(2),m.g(5)]).steps(3,-2,5).run([m.g(6),m.hook(18),m.g(7,3),m.slide(6),m.g(7)]).climb('ledge',6,0).run([m.g(7),m.bag(2),m.g(6),m.hook(14),m.g(7),m.box(4,1),m.g(6)]).to(-1).climb('ledge',18,1)}},
 // Cipós: quase tudo é travessia pendurada, entre copas e passarelas.
@@ -168,34 +168,37 @@ function step(r,dt){
   if(dir&&dir!==d)r.vx=dir*m}
  else if(dir){const a=r.gr?2100:1750;if(r.vx*dir<max)r.vx=Math.min(max,r.vx*dir+(r.vx*dir<0?a*2:a)*dt)*dir;else r.vx-=dir*450*dt}
  else if(!r.hk)r.vx-=Math.sign(r.vx)*Math.min(Math.abs(r.vx),(r.gr?2200:350)*dt);
- // Pulo, pulo na parede, pulo duplo
+ // Pulo, pulo na parede, pulo duplo. Dentro do vento só se sobe: parede e pulo no ar voltam a valer fora dele.
+ const wind=r.hk?0:windy(r.x,r.y-20);if(wind){r.wt=0;r.gl=false}
  r.ct=r.gr?.1:r.ct-dt;
  if(press('j')){
   if(r.ct>0&&!(r.sl&&blocked(r.x,r.y,54))){r.vy=-840;r.ct=0;r.gr=false;r.dj=true;r.sl=false;puff(r.x,r.y,'#ffffff',4,120,me);snd('jump',r,me)}
   else if(r.wt>0){r.vy=r.gl&&r.vy<-60?-990:-820;r.gl=false;r.vx=-r.wd*470;r.f=-r.wd;r.wt=0;r.kt=0;r.dj=true;puff(r.x+r.wd*14,r.y-20,'#ffffff',5,140,me);snd('wall',r,me)}
-  else if(r.dj&&!r.hk){r.vy=-740;r.dj=false;puff(r.x,r.y,'#ffffff',5,140,me);snd('dbl',r,me)}}
+  else if(r.dj&&!r.hk&&!wind){r.vy=-740;r.dj=false;puff(r.x,r.y,'#ffffff',5,140,me);snd('dbl',r,me)}}
  if(r.gl&&(r.vy>=0||!(r.wt>0)))r.gl=false;if(r.vy<-320&&!k.j&&!r.fly&&!r.hk&&!r.gl)r.vy+=2600*dt;if(r.vy>=0)r.fly=false;
  // Gancho
- if(press('g')){const q=ray(r);if(q.ok){r.hk={x:q.x,y:q.y,l:Math.hypot(q.x-r.x,q.y-r.y+34)};r.dj=true;snd('hook',r,me)}else{r.ht=.16;r.hx=q.x;r.hy=q.y;snd('miss',r,me)}}
+ if(press('g')){const q=ray(r);if(q.ok){r.hk={x:q.x,y:q.y,l:Math.hypot(q.x-r.x,q.y-r.y+34),q:0};r.dj=true;snd('hook',r,me);
+   // do chão: a corda recolhe depressa e já tira do chão, sem perder a corrida
+   if(r.gr&&!blocked(r.x,r.y,54)){r.hk.q=Math.max(130,(r.y-34-q.y)*.7);r.vy=-430;r.vx=r.f*Math.max(r.vx*r.f,500);r.gr=false;r.sl=false;r.ct=0}}else{r.ht=.16;r.hx=q.x;r.hy=q.y;snd('miss',r,me)}}
  if(r.hk&&(!k.g||off)){r.vy-=170;r.vx*=1.06;r.hk=null;r.fly=true}
  if(r.gr||r.hk)r.lw=0;
  r.vy+=(r.gl&&!want?1500:2200+(want&&!r.gr&&!r.hk?1900:0))*dt;if(r.vy>1250)r.vy=1250; // segurar deslizar no ar desce mais rápido
- const up=r.hk?0:windy(r.x,r.y-20);
- if(up){if(r.vy>-up)r.vy=Math.max(-up,r.vy-9000*dt);r.dj=true;r.fly=true;r.lw=0;if(r.gr)r.gr=false} // vento: fácil, mas pular de parede em parede é mais rápido
+ if(wind&&!r.hk){if(r.vy>-wind)r.vy=Math.max(-wind,r.vy-9000*dt);r.dj=true;r.fly=true;r.lw=0;if(r.gr)r.gr=false} // vento: fácil, mas pular de parede em parede é mais rápido
  else if(r.wt>.1&&dir===r.wd&&!r.gr&&!want&&r.vy>260&&tallWall(r))r.vy=260; // parede alta: gruda e escorrega; caixote baixo não segura ninguém
- if(r.hk){const h=r.hk,hy=h.y+34;h.l=Math.max(130,h.l-150*dt);
-  let nx=r.x+(r.vx+r.f*650*dt)*dt,ny=r.y+r.vy*dt,dx=nx-h.x,dy=ny-hy,d=Math.hypot(dx,dy)||1;
+ if(r.hk){const h=r.hk,hy=h.y+34;h.l=Math.max(130,h.l-(h.q&&h.l>h.q?760:170)*dt);
+  if(r.gr)r.gr=false;if(r.vx*r.f<900)r.vx+=r.f*700*dt; // o balanço embala
+  let nx=r.x+r.vx*dt,ny=r.y+r.vy*dt,dx=nx-h.x,dy=ny-hy,d=Math.hypot(dx,dy)||1;
   if(d>h.l){const sp=Math.hypot(r.vx,r.vy);nx=h.x+dx/d*h.l;ny=hy+dy/d*h.l;const vx=(nx-r.x)/dt,vy=(ny-r.y)/dt,v=Math.hypot(vx,vy)||1,m=Math.min(980,Math.max(v,Math.min(sp,v+300)));r.vx=vx/v*m;r.vy=vy/v*m}
-  if(dx*r.f>0&&dy<h.l*.38){r.hk=null;r.vy-=120;r.fly=true}}
+  if(dx*r.f>0&&dy<h.l*.55){r.hk=null;r.vy-=120;r.fly=true}}
  // Horizontal. Bater não gruda: a queda segue normal, e passando da quina a velocidade volta.
  const hh=r.sl?28:54;
  if(r.kt>0&&dir===r.wd&&!ahead(r,dir,18,hh)){r.vx=dir*Math.max(Math.abs(r.vx),r.kv*.94);r.kt=0}
  const sd=Math.sign(r.vx);let nx=r.x+r.vx*dt;r.wall=0;
  if(sd){const ex=Math.floor((nx+sd*15)/T);let hit=0,top=0;for(let ty=Math.floor((r.y-hh+1)/T);ty<=Math.floor((r.y-1)/T);ty++)if(sol(ex,ty)){if(!hit)top=ty;hit=1}
   if(hit){const up=r.y-top*T;if(up>0&&up<=20&&!blocked(nx,top*T,hh)){r.y=top*T;if(r.vy>0)r.vy=0}
-   else{if(Math.abs(r.vx)>150){r.kv=Math.abs(r.vx);r.kt=.3}const vx=Math.abs(r.vx);nx=sd>0?ex*T-15.01:(ex+1)*T+15.01;r.wall=sd;r.wd=sd;r.wt=.15;r.vx=0;if(r.hk&&!r.gr)r.hk=null;
+   else{if(Math.abs(r.vx)>150){r.kv=Math.abs(r.vx);r.kt=.3}const vx=Math.abs(r.vx);nx=sd>0?ex*T-15.01:(ex+1)*T+15.01;r.wall=sd;r.wd=sd;r.wt=wind?0:.15;r.vx=0;if(r.hk&&!r.gr)r.hk=null;
     // chegou em uma parede alta nova: o embalo vira uma deslizada para cima. Voltar para a mesma parede não dá de novo.
-    const id=sd*(ex+1);if(!r.gr&&dir===sd&&!want&&r.lw!==id&&tallWall(r)){r.lw=id;if(r.vy<300){r.vy=Math.min(r.vy,-Math.min(540,230+vx*.55));r.gl=true;puff(r.x+sd*14,r.y-20,'#ffffff',3,90,me)}}}}}
+    const id=sd*(ex+1);if(!wind&&!r.gr&&dir===sd&&!want&&r.lw!==id&&tallWall(r)){r.lw=id;if(r.vy<300){r.vy=Math.min(r.vy,-Math.min(540,230+vx*.55));r.gl=true;puff(r.x+sd*14,r.y-20,'#ffffff',3,90,me)}}}}}
  r.x=nx;
  // Vertical
  const oy=r.y,a=Math.floor((r.x-14)/T),b=Math.floor((r.x+14)/T);let ny=r.y+r.vy*dt;const was=r.gr;r.gr=false;
@@ -209,7 +212,7 @@ function step(r,dt){
  for(const c of S.cans)if(c.t<=0&&Math.abs(c.x-r.x)<28&&r.y>c.y-34&&r.y<=c.y+2){c.t=7;if(r.sh>0){if(!S.predict){r.sh=0;ev('shield',{i:r.n});snd('shield',r)}}else{r.vx*=r.sl?.85:.5;r.tr=.35}if(!S.predict){puff(c.x,c.y-16,'#d79a55',12,320);snd('can',r)}}
  if(!S.predict){ // só quem manda na partida decide itens
   for(const c of S.bags)if(c.t<=0&&!r.it&&Math.hypot(c.x-r.x,c.y-r.y+27)<48){c.t=BOX;const o=r.lead&&!train?['caixote','corrida','impacto','escudo']:ITK;r.it=o[Math.random()*o.length|0];r.ai.ut=.6+Math.random()*2.5;puff(c.x,c.y,'#ffd23d',12,280);snd('bag',r)}
-  for(const p of S.pud)if(p.t>0&&p.o!==r.n&&Math.abs(p.x-r.x)<30&&r.y>p.y-34&&r.y<=p.y+2&&r.imm<=0){p.t=0;puff(p.x,p.y-16,'#d79a55',16,360);if(hurt(r,.35,{vx:r.vx*.5,vy:-200}))text(r,'Tropeçou!');snd('can',r)}
+  for(const p of S.pud)if(p.t>0&&p.o!==r.n&&Math.abs(p.x-r.x)<30&&r.y>p.y-34&&(p.y<p.b?r.y-54<p.y:r.y<=p.y+2)&&r.imm<=0){p.t=0;puff(p.x,p.y-16,'#d79a55',16,360);if(hurt(r,.35,{vx:r.vx*.5,vy:-200}))text(r,'Tropeçou!');snd('can',r)}
   if(press('i')&&r.it)use(r)}
  r.run+=Math.abs(r.vx)*dt*.033;
  const s=where(r);let ds=s-r.ls;if(ds>LAP/2)ds-=LAP;if(ds<-LAP/2)ds+=LAP;
@@ -220,7 +223,7 @@ function use(r){const al=S.R.filter(q=>q.alive&&q!==r).sort((a,b)=>b.p-a.p),tg=a
  r.it=null;text(r,IT[n][0]+'!');snd('use',r);
  if(n==='missil'&&tg)S.shots.push({x:r.x,y:r.y-30,g:tg.n,t:2.4,vx:r.f*700,vy:-200});
  if(n==='flecha'&&tg){ev('line',{a:r.n,b:tg.n});if(Math.hypot(tg.x-r.x,tg.y-r.y)<1500){const d=Math.sign(tg.x-r.x)||1;if(hurt(tg,.35,{vx:(first?d:-d)*460,vy:-240,pull:.3})&&!first){r.vx=d*900;r.vy=Math.min(r.vy,-240);r.pull=.3}}}
- if(n==='caixote'){const x=r.x-r.f*34;let y=Math.floor((r.y+2)/T);while(!at(Math.floor(x/T),y)&&y<MH)y++;const q=ramp(x,r.y);S.pud.push({x:Math.round(x),y:Math.round(q&&r.y<=q.y+20?q.y:y*T),t:16,o:r.n})}
+ if(n==='caixote'){let x=r.x-r.f*34;if(sol(Math.floor(x/T),Math.floor((r.y-6)/T)))x=r.x;let y=Math.floor((r.y+2)/T);while(!at(Math.floor(x/T),y)&&y<MH)y++;let b=y*T;const q=ramp(x,b);if(q&&Math.abs(q.y-b)<=T+4)b=q.y;b=Math.round(b);S.pud.push({x:Math.round(x),y:Math.min(b,Math.round(r.y)),b,v:0,t:16,o:r.n})} // sai de onde você está; no ar, cai até o chão (b)
  if(n==='impacto'){ev('roar',{i:r.n,x:Math.round(r.x),y:Math.round(r.y-30)});ev('shake',{v:7});for(const q of al)if(Math.hypot(q.x-r.x,q.y-r.y)<360)hurt(q,.4,{vx:(Math.sign(q.x-r.x)||-r.f)*580,vy:-380,pull:.25})}
  if(n==='corrida'){r.cof=2.5;r.slow=0}
  if(n==='gelo'){S.waves.push({x:Math.round(r.x+r.f*30),y:Math.round(r.y-32),f:r.f,t:WAVE,o:r.n});snd('ice',r)}
@@ -267,7 +270,7 @@ function follow(dt){const al=S.R.filter(r=>r.alive).sort((a,b)=>b.p-a.p),L=al[0]
  {const q=VW/2*S.frame-60;cam.x=Math.max(q,Math.min(W*T-q,cam.x))}const hx=VW/2*S.frame-140,hy=VH/2*S.frame-80;cam.x=Math.max(L.x-hx,Math.min(L.x+hx,cam.x));cam.y=Math.max(L.y-30-hy,Math.min(L.y-30+hy,cam.y));cam.y=Math.min(cam.y,MH*T-VH/2*S.frame)}
 // Um passo de 1/60 s. Em S.predict (quem joga online na sala de outro) só anda; itens e eliminação quem decide é o anfitrião.
 function tick(){const slow=S.phase==='slow',dt=slow?DT*.24:DT,R=S.R,cam=S.cam;
- for(const c of S.bags)c.t-=dt;for(const c of S.cans)c.t-=dt;for(const p of S.pud)p.t-=dt;S.pud=S.pud.filter(p=>p.t>0);
+ for(const c of S.bags)c.t-=dt;for(const c of S.cans)c.t-=dt;for(const p of S.pud){p.t-=dt;if(p.y<p.b){p.v=Math.min(1250,p.v+2200*dt);p.y=Math.min(p.b,p.y+p.v*dt);if(p.y>=p.b&&!S.predict)puff(p.x,p.b,'#d79a55',6,160)}}S.pud=S.pud.filter(p=>p.t>0);
  if(S.phase==='count'){const o=Math.ceil(S.pt);S.pt-=dt;if(!demo&&!S.predict&&Math.ceil(S.pt)!==o)snd(S.pt<=0?'go':'count');if(S.pt<=0)S.phase='run';return follow(dt)}
  if(slow){S.pt-=DT;if(S.pt<0&&!S.predict){if(R.some(r=>r.pts>=3)||R.filter(r=>!r.gone).length<2){S.phase='over';S.pt=0}else{S.phase='dance';S.pt=2.6}snd('win',R[S.win]);return}}
  if(S.phase==='dance'){S.pt-=DT;if(S.pt<0&&!S.predict)reset();return}
@@ -292,11 +295,11 @@ function quit(n){const r=S.R[n];if(!r||r.gone)return;r.gone=true;if(r.alive){r.a
 /* ---------- foto compacta do estado, para a rede (menos de 4 KB) ---------- */
 const F2=['x','y','vx','vy','hx','hy'],F3=['wt','ct','sc','kv','kt','ht','stun','slow','ice','imm','cof','pull','sh','sa','tr','out','p','ls','run','draft','skill'],FB=['gr','dj','sl','fly','alive','lead','on','h','gone','gl'],FI=['f','wall','wd','pts','z','lw'];
 const n2=v=>Math.round(v*100)/100,n3=v=>Math.round(v*1000)/1000;
-function save(){return{R:S.R.map(r=>[...F2.map(f=>n2(r[f])),...F3.map(f=>n3(r[f])),...FI.map(f=>r[f]),FB.reduce((m,f,i)=>m|(r[f]?1<<i:0),0),r.it?ITK.indexOf(r.it)+1:0,pack(r.k),pack(r.pk),...(r.hk?[n2(r.hk.x),n2(r.hk.y),n2(r.hk.l)]:[])]),
- h:S.shots.map(s=>[Math.round(s.x),Math.round(s.y),s.g,n2(s.t),Math.round(s.vx),Math.round(s.vy)]),w:S.waves.map(w=>[Math.round(w.x),w.y,w.f,n2(w.t),w.o]),d:S.pud.slice(-8).map(p=>[p.x,p.y,n2(p.t),p.o]),b:S.bags.map(b=>n2(Math.max(0,b.t))),n:S.cans.map(b=>n2(Math.max(0,b.t))),
+function save(){return{R:S.R.map(r=>[...F2.map(f=>n2(r[f])),...F3.map(f=>n3(r[f])),...FI.map(f=>r[f]),FB.reduce((m,f,i)=>m|(r[f]?1<<i:0),0),r.it?ITK.indexOf(r.it)+1:0,pack(r.k),pack(r.pk),...(r.hk?[n2(r.hk.x),n2(r.hk.y),n2(r.hk.l),n2(r.hk.q||0)]:[])]),
+ h:S.shots.map(s=>[Math.round(s.x),Math.round(s.y),s.g,n2(s.t),Math.round(s.vx),Math.round(s.vy)]),w:S.waves.map(w=>[Math.round(w.x),w.y,w.f,n2(w.t),w.o]),d:S.pud.slice(-8).map(p=>[p.x,Math.round(p.y),n2(p.t),p.o,p.b,Math.round(p.v)]),b:S.bags.map(b=>n2(Math.max(0,b.t))),n:S.cans.map(b=>n2(Math.max(0,b.t))),
  g:[n2(S.cam.x),n2(S.cam.y),n3(S.frame),n3(S.rt),S.phase,n3(S.pt),S.win]}}
-function load(o){o.R.forEach((q,i)=>{const r=S.R[i];if(!r)return;let j=0;for(const f of F2)r[f]=q[j++];for(const f of F3)r[f]=q[j++];for(const f of FI)r[f]=q[j++];const m=q[j++];FB.forEach((f,b)=>r[f]=!!(m&1<<b));r.it=ITK[q[j++]-1]||null;r.k=unpack(q[j++]);r.pk=unpack(q[j++]);r.hk=q.length>j?{x:q[j],y:q[j+1],l:q[j+2]}:null});
- S.shots=o.h.filter(s=>S.R[s[2]]).map(([x,y,g,t,vx,vy])=>({x,y,g,t,vx,vy}));S.waves=(o.w||[]).map(([x,y,f,t,o])=>({x,y,f,t,o}));S.pud=o.d.map(([x,y,t,o])=>({x,y,t,o}));o.b.forEach((t,i)=>{if(S.bags[i])S.bags[i].t=t});o.n.forEach((t,i)=>{if(S.cans[i])S.cans[i].t=t});
+function load(o){o.R.forEach((q,i)=>{const r=S.R[i];if(!r)return;let j=0;for(const f of F2)r[f]=q[j++];for(const f of F3)r[f]=q[j++];for(const f of FI)r[f]=q[j++];const m=q[j++];FB.forEach((f,b)=>r[f]=!!(m&1<<b));r.it=ITK[q[j++]-1]||null;r.k=unpack(q[j++]);r.pk=unpack(q[j++]);r.hk=q.length>j?{x:q[j],y:q[j+1],l:q[j+2],q:q[j+3]||0}:null});
+ S.shots=o.h.filter(s=>S.R[s[2]]).map(([x,y,g,t,vx,vy])=>({x,y,g,t,vx,vy}));S.waves=(o.w||[]).map(([x,y,f,t,o])=>({x,y,f,t,o}));S.pud=o.d.map(([x,y,t,o,b,v])=>({x,y,t,o,b:b??y,v:v||0}));o.b.forEach((t,i)=>{if(S.bags[i])S.bags[i].t=t});o.n.forEach((t,i)=>{if(S.cans[i])S.cans[i].t=t});
  S.cam={x:o.g[0],y:o.g[1]};[S.frame,S.rt,S.phase,S.pt,S.win]=o.g.slice(2)}
 reset();return Object.assign(S,{tick,save,load,at,sol,quit,waveH,windy,pilot:n=>{const r=S.R[n],o=r.k;think(r,DT);const k=r.k;r.k=o;return k}})} // pilot: o que um bot apertaria no lugar de n (usado nos testes)
 

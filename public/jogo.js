@@ -173,7 +173,6 @@ function overlay(d){const{phase,pt,rt}=G,m=G.R[me];
  if((scr&&scr!=='over')||demo){big();return tip('')}
  if(phase==='count')big(String(Math.max(1,Math.ceil(pt))),'n');
  else if(phase==='run'&&rt<.7)big('Já!');
- else if(phase==='run'&&!G.train&&rt>SHRINK&&rt<SHRINK+2&&!fast)big('A tela está fechando');
  else if(phase==='dance'&&G.R[G.win])big(G.win===me?'Você venceu a rodada':G.R[G.win].name+' venceu a rodada','win');
  else if(lapMsg){big('Volta em '+lapMsg.toFixed(1)+' s');lapT+=d;if(lapT>1.6){lapMsg=null;lapT=0}}else big();
  if(G.train)tip('Volta '+G.lap.toFixed(1)+' s'+(G.best?'   Melhor '+G.best.toFixed(1)+' s':''));
@@ -249,7 +248,7 @@ let seatKey='';function lobby(){const r=N.room;if(!r)return;const host=r.host===
  $('lmapt').textContent=host?'Pista: você escolhe':'Pista: o anfitrião escolhe';const b=$('lgo');
  if(r.playing){b.disabled=true;b.textContent='Em jogo'}else if(host){b.disabled=!all;b.textContent='Começar'}else{b.disabled=false;b.textContent=mine.ready?'Cancelar pronto':'Estou pronto'}
  if(host&&!r.playing)lsay(r.players.length<2?'Esperando mais alguém. A sala é só para pessoas, sem bots.':all?'Todos prontos.':'Faltam prontos: '+r.players.filter(p=>p.id!==r.host&&!p.ready).map(p=>p.name).join(', ')+'.')}
-function over(){const R=G.R.slice().sort((a,b)=>b.pts-a.pts);$('rank').innerHTML=R.map(r=>`<li><i style="--c:${CH[r.c][1]}"></i>${esc(r.name)} ${r.pts}</li>`).join('');const w=!!online;$('oagain').textContent=w?'Voltar à sala':'Jogar de novo';$('oagain').disabled=w&&!!(N.room&&N.room.playing);$('oquit').textContent=w?'Sair da sala':'Menu';if(scr!=='over')show('over')}
+function over(){const R=G.R.slice().sort((a,b)=>b.pts-a.pts);$('rank').innerHTML=R.map(r=>`<li><i style="--c:${CH[r.c][1]}"></i>${esc(r.name)} ${r.pts}</li>`).join('');const w=!!online;$('oagain').disabled=w&&!!(N.room&&N.room.playing);$('oquit').textContent=w?'Sair da sala':'Menu';if(scr!=='over')show('over')}
 const who_=()=>({name:P.name,c:P.c});
 const named=()=>{const e=$(scr==='convite'?'cname':'name');P.name=clean(e.value);save();e.classList.toggle('bad',!P.name);if(!P.name){say('Escreva seu nome para entrar.');e.focus()}return!!P.name};
 function setC(c){P.c=(c+CH.length)%CH.length;save();hname();for(const i of['who1','who2'])if($(i).children.length)whoRow(i)}
@@ -266,7 +265,9 @@ const ACTS={accept(){enter(inv,clean($('cpass').value,20))},decline(){inv='';try
  leave(){N.leave();inv='';try{history.replaceState(null,'',location.pathname)}catch(e){}stack=[];attract();show('home')},
  ready(){const r=N.room;if(!r)return;sound();if(r.host===r.me){N.send({t:'go'});if(P.fs&&!document.fullscreenElement)goFull()}else{const m=r.players.find(p=>p.id===r.me);N.send({t:'ready',v:!(m&&m.ready)});if(P.fs&&!document.fullscreenElement&&!(m&&m.ready))goFull()}},
  full(){if(document.fullscreenElement)document.exitFullscreen();else goFull()},resume(){paused=false;show('')},
- again(){if(online){online='';attract();return show('lobby')}start()},
+ again(){start()},
+ // fim da partida: volta para a escolha, sempre com outra pista já marcada (no online quem troca é o servidor)
+ next(){if(online){online='';attract();return show('lobby')}const m=P.map;while(P.map===m)P.map=Math.random()*MAPS.length|0;save();stack=['home'];attract();show('bots')},
  quit(){if(document.fullscreenElement)document.exitFullscreen();if(online)return ACTS.leave();stack=[];attract();show('home')}};
 $('ui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.a)return ACTS[d.a]();if(d.km){km=+d.km;wait=null;saveKeys();return keyUI()}
