@@ -1,6 +1,6 @@
 {
-  "name": "feira-em-fuga",
-  "version": "1.0.0",
+  "name": "bicho-solto",
+  "version": "2.1.1",
   "private": true,
   "description": "Corrida de plataforma online para até 4 pessoas",
   "main": "server.js",

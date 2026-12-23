@@ -1,28 +1,28 @@
-# Feira em Fuga
+# Bicho Solto
 
-Corrida de plataforma no navegador: contra bots, treino livre ou online, até 4 pessoas por sala.
+Corrida de plataforma no navegador: contra bots, treino livre ou multiplayer de 2 a 4 pessoas.
 
-## Testar no seu computador
+## Como o multiplayer funciona
+- **Direta (recomendada):** quem cria a sala hospeda. O servidor só apresenta os jogadores; depois os dados vão direto de um para o outro. Na mesma rede, vai pela rede local.
+- Se a rede de alguém não permitir a ligação direta, só essa pessoa passa pelo servidor.
+- **Servidor:** a partida inteira roda no servidor. O atraso depende da distância até ele.
+- O ping de cada um aparece no placar do topo. O tipo de conexão aparece na sala de espera.
+
+## Jogar na mesma rede, sem internet
 1. Instale o Node.js 18 ou mais novo (nodejs.org).
-2. Nesta pasta, rode `npm install` e depois `npm start`.
-3. Abra http://localhost:3000.
+2. No Windows, abra `iniciar-no-meu-pc.bat`. Em outros sistemas, rode `npm install` e `npm start` nesta pasta.
+3. A janela mostra dois endereços. Você abre `http://localhost:3000`; os amigos na mesma rede abrem o endereço "Na mesma rede". Se o Windows perguntar sobre o firewall, permita em redes privadas.
 
-Para jogar com quem está na mesma rede, a outra pessoa abre `http://IP-DO-SEU-PC:3000`.
+A primeira vez precisa de internet, para o `npm install`.
 
-## Subir para a internet
-Precisa de uma hospedagem que rode Node.js e aceite WebSocket (Render, Railway, Fly.io ou um VPS). Hospedagem só de arquivos, como GitHub Pages, roda contra bots e treino, sem online.
-
-1. Coloque esta pasta em um repositório do GitHub (sem a pasta `node_modules`).
-2. Na hospedagem, crie um serviço web a partir do repositório.
-3. Comando de build: `npm install`. Comando de início: `npm start`.
-4. Abra o endereço que ela der, escolha "Online com amigos", crie a sala e mande o link. Ninguém precisa de conta.
-
-A porta vem da variável `PORT`, que essas hospedagens definem sozinhas. Use uma única instância: as salas ficam na memória, então reiniciar o servidor encerra as partidas. Escolha uma região perto dos jogadores para ter menos atraso.
+## Colocar na internet
+Precisa de uma hospedagem que rode Node.js e aceite WebSocket (Render, Railway ou um VPS). No Render, o arquivo `render.yaml` já traz tudo configurado. Use uma única instância: as salas ficam na memória, então reiniciar o servidor encerra as salas.
 
 ## Arquivos
-- `server.js`: salas e partidas online
+- `server.js`: salas, apresentação dos jogadores e partidas no modo Servidor
 - `public/sim.js`: física, pistas, itens e bots
-- `public/arte.js`: desenho dos corredores, itens e cenário
-- `public/jogo.js`: tela, som, teclas, menu e conexão
+- `public/arte.js`: desenho dos bichos, itens e cenários
+- `public/rede.js`: conexão direta e pelo servidor
+- `public/jogo.js`: tela, som, teclas e menus
 - `public/index.html`: página
 - `public/outfit.woff2`: fonte Outfit, licença livre em `outfit-LICENCA.txt`
