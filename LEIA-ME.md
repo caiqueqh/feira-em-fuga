@@ -6,6 +6,7 @@ Corrida de plataforma no navegador: contra bots, treino livre ou multiplayer de 
 - **Direta (recomendada):** quem cria a sala hospeda. O servidor só apresenta os jogadores; depois os dados vão direto de um para o outro. Na mesma rede, vai pela rede local.
 - Se a rede de alguém não permitir a ligação direta, só essa pessoa passa pelo servidor.
 - **Servidor:** a partida inteira roda no servidor. O atraso depende da distância até ele.
+- O link copiado na sala é um convite: quem abre só escreve o nome (se ainda não tiver) e cai direto nela. Quem fecha a página sai da sala na hora.
 - O ping de cada um aparece no placar do topo. O tipo de conexão aparece na sala de espera.
 
 ## Jogar na mesma rede, sem internet

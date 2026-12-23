@@ -33,9 +33,10 @@ wss.on('connection',ws=>{const p={ws,id:'j'+(++ids),room:null,slot:-1,...Sim.que
   if(m.t==='rel'||m.t==='sig'){if(!rm)return;const q=rm.players.find(q=>q.id===m.to);if(q&&q!==p&&q.ws.bufferedAmount<65536)send(q,{t:m.t,from:p.id,d:m.d});return}
   if(m.t==='st'){p.ms=int(m.ms,0,9999,null);p.via=['lan','direta','servidor','retransmitida','anfitrião'].includes(m.via)?m.via:'';return}
   if(m.t==='list')return send(p,list());
-  if(m.t==='new'||m.t==='join'){if(rm)leave(p);p.slot=-1;p.ready=false;p.ms=null;p.via='';p.name=clean(m.name)||'Visitante';let r;
+  if(m.t==='info'){const r=rooms.get(String(m.code||'').toUpperCase());return send(p,r?{t:'info',code:r.code,name:r.name,n:r.players.length,lock:!!r.pass,playing:r.playing}:{t:'err',gone:1,m:'Essa sala não existe mais. Peça um link novo ou crie a sua.'})}
+  if(m.t==='new'||m.t==='join'){if(!clean(m.name))return send(p,{t:'err',m:'Escreva seu nome para entrar.'});if(rm)leave(p);p.slot=-1;p.ready=false;p.ms=null;p.via='';p.name=clean(m.name);let r;
    if(m.t==='new'){if(rooms.size>=MAX_ROOMS)return send(p,{t:'err',m:'O servidor está cheio. Tente daqui a pouco.'});r={code:code(),name:clean(m.room,24)||'Sala de '+p.name,pass:clean(m.pass,20),mode:m.mode==='srv'?'srv':'p2p',players:[],map:int(m.map,0,Sim.MAPS.length-1,0),playing:false,sim:null,slots:[],who:[]};rooms.set(r.code,r)}
-   else{r=rooms.get(String(m.code||'').toUpperCase());if(!r)return send(p,{t:'err',m:'Não achei essa sala. Confira o código.'});if(r.players.length>=4)return send(p,{t:'err',m:'Essa sala já tem 4 pessoas.'});
+   else{r=rooms.get(String(m.code||'').toUpperCase());if(!r)return send(p,{t:'err',gone:1,m:'Essa sala não existe mais. Peça um link novo ou crie a sua.'});if(r.players.length>=4)return send(p,{t:'err',m:'Essa sala já tem 4 pessoas.'});
     if(r.pass&&clean(m.pass,20)!==r.pass)return send(p,{t:'pass',code:r.code,name:r.name,bad:!!m.pass})}
    p.c=freeChar(r,int(m.c,0,Sim.CH.length-1,0),p);p.room=r;r.players.push(p);lobby(r);if(r.playing)send(p,startMsg(r,p));return}
   if(!rm)return;const host=rm.players[0]===p;
@@ -51,6 +52,6 @@ function advance(rm){const s=rm.sim;if(s.phase!=='over')for(const p of rm.player
  if(s.phase==='over'&&++rm.over>90)finish(rm)}
 let last=performance.now(),acc=0;
 setInterval(()=>{const t=performance.now();acc=Math.min(250,acc+t-last);last=t;while(acc>=1000/60){acc-=1000/60;for(const rm of rooms.values())if(rm.sim)try{advance(rm)}catch(e){console.error(e);finish(rm,'A partida parou por um erro.')}}},8);
-setInterval(()=>{for(const ws of wss.clients){if(!ws.live){ws.terminate();continue}ws.live=false;ws.ping()}},15000);
+setInterval(()=>{for(const ws of wss.clients){if(!ws.live){ws.terminate();continue}ws.live=false;ws.ping()}},4000); // conexão que caiu sem avisar sai da sala em até 8 segundos
 setInterval(()=>{for(const ws of rooms.values()){const o=JSON.stringify({t:'pings',p:Object.fromEntries(ws.players.map(p=>[p.id,[p.ms,p.via]]))});for(const p of ws.players){p.msgs=0;send(p,o)}}},1000);
 server.listen(PORT,()=>{console.log('Bicho Solto em http://localhost:'+PORT);for(const l of Object.values(os.networkInterfaces()).flat())if(l.family==='IPv4'&&!l.internal)console.log('Na mesma rede: http://'+l.address+':'+PORT)});
