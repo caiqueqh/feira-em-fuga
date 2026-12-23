@@ -1,6 +1,6 @@
 {
   "name": "bicho-solto",
-  "version": "2.2.2",
+  "version": "2.3.1",
   "private": true,
   "description": "Corrida de plataforma online para até 4 pessoas",
   "main": "server.js",
