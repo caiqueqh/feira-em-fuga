@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Bicho Solto</title>
-<meta name="claude:search" content="Bicho Solto: jogo de corrida de plataforma 2D em português, contra bots, em treino livre ou online com até 4 pessoas. Sete animais brasileiros atletas correm em seis pistas em circuito, uma delas à noite, usando gancho, pulo na parede, vento, deslize e itens de caixas misteriosas; quem fica para trás e sai da tela é eliminado. Menus dentro da tela do jogo, traço reto e cores chapadas. Party game competitivo, side-scroller, racing platformer.">
+<meta name="claude:search" content="Bicho Solto: jogo de corrida de plataforma 2D em português, contra bots, em treino livre ou online com até 4 pessoas. Oito animais brasileiros atletas correm em oito pistas em circuito, uma delas à noite, usando gancho, pulo na parede, vento, deslize e itens de caixas misteriosas; quem fica para trás e sai da tela é eliminado. Menus dentro da tela do jogo, traço reto e cores chapadas. Party game competitivo, side-scroller, racing platformer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Outfit;src:url(outfit.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -57,10 +57,10 @@ svg.t{width:max(8px,.95cqw);height:max(8px,.95cqw);margin:.15cqw .15cqw 0 0;fill
 #s-home .menu{display:grid;gap:clamp(8px,1cqw,18px);margin-top:clamp(12px,2.2cqw,40px);max-width:31em}
 #s-home .menu .b{text-align:left;font-size:clamp(18px,2.3cqw,40px);font-weight:700;padding:.45em .8em}
 .pick{display:grid;justify-items:center;gap:.5em}.pick>canvas{width:min(100%,23cqw);aspect-ratio:1}.pick b{font-size:1.5em;font-weight:700}.pick .who{width:100%;max-width:34em}
-#maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1cqw,18px)}
+#maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1cqw,18px)}
 .map{background:var(--panel);border-radius:.6em;padding:.35em;text-align:left;display:grid;gap:.3em}.map canvas{width:100%;aspect-ratio:16/9;border-radius:.4em;display:block}.map span{display:flex;justify-content:space-between;gap:.5em;padding:0 .3em .15em;font-weight:600}.map small{font-size:.86em;font-weight:400;opacity:.8}.map[aria-pressed=true]{background:var(--sun);color:var(--ink)}.map:disabled{cursor:default}.map.any{grid-template-rows:1fr auto}.map.any b{display:grid;place-items:center;font-size:2.6em;font-weight:800;color:var(--sun);background:#0f0c15;border-radius:.16em;aspect-ratio:16/9}
 .two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,2.4cqw,44px);align-items:start}.two>div{display:grid;gap:clamp(12px,1.5cqw,28px)}.two.eq{grid-template-columns:repeat(2,minmax(0,1fr))}
-.who{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35em}.who button{background:var(--panel);border-radius:.5em;padding:.15em}.who canvas{width:100%;aspect-ratio:1;display:block}.who button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 .16em #fff}.who button:disabled{cursor:not-allowed;opacity:.5}.who button:disabled canvas{filter:grayscale(1)}.who small{display:block;font-size:max(11px,.72em);line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small:empty{display:none}
+.who{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.35em}.who button{background:var(--panel);border-radius:.5em;padding:.15em}.who canvas{width:100%;aspect-ratio:1;display:block}.who button[aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 .16em #fff}.who button:disabled{cursor:not-allowed;opacity:.5}.who button:disabled canvas{filter:grayscale(1)}.who small{display:block;font-size:max(11px,.72em);line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small:empty{display:none}
 .start{font-size:1.5em;font-weight:700;min-height:2.4em;width:100%}
 .f{display:grid;gap:.25em;font-weight:500}.f input{background:#fff;color:var(--ink);border:0;border-radius:.5em;min-height:44px;padding:0 .8em;width:100%;font-size:max(16px,1em)}
 .card{background:var(--panel);border-radius:.8em;padding:1.1em;display:grid;gap:.9em}
@@ -69,13 +69,17 @@ svg.t{width:max(8px,.95cqw);height:max(8px,.95cqw);margin:.15cqw .15cqw 0 0;fill
 .say{min-height:1.5em;color:var(--sun);font-weight:500;overflow-wrap:anywhere}.note{color:var(--soft)}.note a{color:var(--sun)}
 #seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1cqw,18px)}
 #seats>div{background:var(--panel);border-radius:.8em;padding:.7em;display:grid;justify-items:center;gap:.15em;text-align:center;border-bottom:.35em solid var(--c,var(--line))}#seats canvas{width:min(100%,13cqw);aspect-ratio:1}#seats b{font-weight:600;font-size:1.15em;overflow-wrap:anywhere}#seats small{color:var(--soft)}#seats em{font-style:normal;font-weight:600;border-radius:.4em;padding:.1em .7em;background:var(--line)}#seats em.ok{background:var(--ok);color:var(--ink)}
-#lmaps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.6em}
+#lmaps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.6em}
 .code{color:var(--sun);letter-spacing:.08em;font-weight:700}
 .opt{display:flex;align-items:center;gap:1em;justify-content:space-between;min-height:44px}.opt input[type=range]{width:min(50%,16em);accent-color:var(--sun);min-height:44px}.opt input[type=checkbox]{width:28px;height:28px;accent-color:var(--sun)}
 #keys{display:grid;gap:.15em}#keys>div{display:flex;align-items:center;justify-content:space-between;gap:.8em;border-bottom:1px solid var(--line);padding:.18em 0}#keys button{background:#fff;color:var(--ink);font-weight:600;border-radius:.45em;min-width:44px;min-height:40px;padding:0 .7em;margin-left:.3em}#keys button.wait{background:var(--coral)}#keys button.add{background:none;color:#fff;border:2px dashed var(--line)}#keys span:last-child{white-space:nowrap}
 #s-over{align-content:end;align-self:stretch;margin:auto 0 0}#s-over .bar{display:flex;flex-wrap:wrap;gap:.7em;align-items:center;justify-content:center;background:#17131fe6;border-radius:.8em;padding:.8em 1em}#s-over ol{list-style:none;display:flex;flex-wrap:wrap;gap:.2em 1.3em;margin:0 1em 0 0;padding:0;font-weight:600}#s-over i{display:inline-block;width:.75em;height:.75em;border-radius:2px;background:var(--c);margin-right:.4em}
 #s-pause{max-width:24em;text-align:center}#s-pause .b{font-size:1.2em}
-@media(max-width:760px){#ui{position:fixed;z-index:5;padding:16px}#ui.clear{position:absolute}#ui:not(.clear){background:#17131ff5}.two,.two.eq,#s-home{grid-template-columns:minmax(0,1fr);max-width:none}.scr{font-size:16px}.pick>canvas{width:180px}#maps{grid-template-columns:repeat(2,minmax(0,1fr))}#lmaps{grid-template-columns:repeat(4,minmax(0,1fr))}#seats{grid-template-columns:repeat(2,minmax(0,1fr))}#seats canvas{width:110px}#rooms{max-height:240px}.who canvas{max-width:60px;margin:auto}}
+@media(max-width:760px){#ui{position:fixed;z-index:5;padding:16px}#ui.clear{position:absolute}#ui:not(.clear){background:#17131ff5}.two,.two.eq,#s-home{grid-template-columns:minmax(0,1fr);max-width:none}.scr{font-size:16px}.pick>canvas{width:180px}#maps{grid-template-columns:repeat(2,minmax(0,1fr))}#lmaps{grid-template-columns:repeat(3,minmax(0,1fr))}#seats{grid-template-columns:repeat(2,minmax(0,1fr))}#seats canvas{width:110px}#rooms{max-height:240px}.who canvas{max-width:60px;margin:auto}}
+#seats>div.no{background:#4b1f2b}#seats>div.ok{background:#1c4433}#seats em.no{background:#ff5b52;color:var(--ink)}#seats>div.no small,#seats>div.ok small{color:#ffffffd0}
+.f input.bad{box-shadow:0 0 0 .22em var(--coral)}
+#s-convite{max-width:32em;text-align:center}#s-convite .f{text-align:left}#s-convite .b{font-size:1.2em}
+#lmaps .map small{display:none}
 </style>
 <div id="ui">
 <div class="scr" id="s-home"><div><h1>Bicho Solto</h1><div class="menu">
@@ -89,13 +93,17 @@ svg.t{width:max(8px,.95cqw);height:max(8px,.95cqw);margin:.15cqw .15cqw 0 0;fill
 <div class="scr" id="s-multi" hidden><div class="head"><h2>Multiplayer</h2><button class="b q" type="button" data-a="back">Voltar</button></div>
 <p class="note" id="offline" hidden></p>
 <div class="two eq" id="online"><div>
-<label class="f" for="name">Seu nome<input id="name" maxlength="12" autocomplete="off" placeholder="Até 12 letras"></label>
+<label class="f" for="name">Seu nome (obrigatório)<input id="name" maxlength="12" autocomplete="off" required placeholder="Até 12 letras"></label>
 <div><h3>Seu bicho</h3><div class="who" id="who2"></div></div>
 <div class="card"><h3>Criar sala</h3><div class="row"><label class="f" for="rname">Nome da sala<input id="rname" maxlength="24" autocomplete="off" placeholder="Opcional"></label><label class="f" for="rpass">Senha<input id="rpass" type="text" maxlength="20" autocomplete="off" placeholder="Opcional"></label></div>
 <div><h3>Conexão</h3><div class="seg" id="conn"></div><p class="note" id="connt" style="margin-top:.5em"></p></div>
 <button class="b go" type="button" data-a="create">Criar sala</button></div></div>
 <div class="card"><h3>Entrar em uma sala</h3><div class="row"><label class="f" for="jcode">Código<input id="jcode" maxlength="4" autocomplete="off" placeholder="ABCD" style="text-transform:uppercase"></label><label class="f" for="jpass" id="jpl">Senha<input id="jpass" type="text" maxlength="20" autocomplete="off" placeholder="Se tiver"></label><button class="b" type="button" data-a="join">Entrar</button></div>
 <div><h3>Salas abertas</h3><div id="rooms"></div></div><p class="say" id="say" role="status"></p></div></div></div>
+
+<div class="scr" id="s-convite" hidden><h2 id="ctitle">Convite</h2><p id="cinfo" class="note"></p>
+<label class="f" for="cname" id="cnl">Seu nome<input id="cname" maxlength="12" autocomplete="off" required placeholder="Até 12 letras"></label><label class="f" for="cpass" id="cpl" hidden>Senha da sala<input id="cpass" type="text" maxlength="20" autocomplete="off"></label>
+<p class="say" id="csay" role="status"></p><button class="b go" type="button" data-a="accept" id="cgo">Entrar na sala</button><button class="b q" type="button" data-a="decline">Ir para o jogo normal</button></div>
 
 <div class="scr" id="s-lobby" hidden><div class="head"><h2 id="lname"></h2><span>Código <span class="code" id="lcode"></span></span><button class="b" type="button" data-a="link">Copiar link</button><button class="b q" type="button" data-a="leave">Sair da sala</button></div>
 <div id="seats"></div><div class="head"><p class="say" id="lsay" role="status" style="margin-right:auto"></p><div class="who" id="who3" style="flex:1 1 24em;max-width:32em"></div><button class="b go" type="button" data-a="ready" id="lgo" style="font-size:1.4em;min-width:10em"></button></div>
